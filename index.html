@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비비랩 캠페인 효과 분석 리포트 v3</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--accent2:#0f3460;--bg:#f8f9fa;--card-bg:#fff;--text:#333;--text-light:#666;--border:#e0e0e0;--success:#28a745;--warning:#ffc107;--danger:#dc3545;--orange:#fd7e14}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}.container{max-width:1100px;margin:0 auto;padding:20px}
+header{background:linear-gradient(135deg,var(--primary),var(--accent2));color:#fff;padding:40px 0;margin-bottom:30px}header .container{display:flex;justify-content:space-between;align-items:center}header h1{font-size:28px;font-weight:700}header .subtitle{font-size:14px;opacity:.8;margin-top:6px}header .logo{font-size:13px;opacity:.6;text-align:right}
+section{background:var(--card-bg);border-radius:12px;padding:30px;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}section h2{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--accent)}section h3{font-size:16px;font-weight:600;color:var(--accent2);margin:20px 0 12px}
+.exec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:10px}.exec-card{background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-radius:10px;padding:20px;text-align:center;border-left:4px solid var(--accent)}.exec-card .label{font-size:12px;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:.5px}.exec-card .value{font-size:26px;font-weight:800;color:var(--primary);margin:8px 0 4px}.exec-card .sub{font-size:12px;color:var(--text-light)}.exec-card.highlight{border-left-color:var(--success)}.exec-card.warn{border-left-color:var(--warning)}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;align-items:start}.chart-box{background:#fafafa;border-radius:8px;padding:16px;display:flex;flex-direction:column}.chart-box h4{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--primary);flex-shrink:0}.chart-box canvas{width:100%!important;max-height:300px}
+.chart-full{margin:20px 0;background:#fafafa;border-radius:8px;padding:16px}.chart-full h4{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--primary)}.chart-full canvas{width:100%!important;max-height:320px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th{background:var(--primary);color:#fff;padding:10px 12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid rgba(255,255,255,.2)}th:last-child{border-right:none}td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}td:last-child{border-right:none}tr:hover td{background:#f0f4ff}.highlight-row td{background:#fff3cd;font-weight:600}td.left{text-align:left}tfoot td{font-weight:700;background:#f0f0f0;border-top:2px solid var(--primary)}
+.insight-box{border-left:4px solid var(--orange);background:#fff8f0;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0;font-size:14px}.insight-box.success{border-left-color:var(--success);background:#f0fff4}.insight-box.danger{border-left-color:var(--danger);background:#fff5f5}.insight-box strong{color:var(--primary)}
+.note{font-size:12px;color:var(--text-light);margin-top:8px;padding:8px 12px;background:#f8f8f8;border-radius:6px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}.tag-up{background:#d4edda;color:#155724}.tag-down{background:#f8d7da;color:#721c24}.tag-flat{background:#e2e3e5;color:#383d41}.tag-ad{background:#e0e7ff;color:#1e3a5f}
+.split-bar{display:flex;height:28px;border-radius:4px;overflow:hidden;margin:4px 0;font-size:11px;font-weight:700}.split-bar .ad{background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}.split-bar .org{background:#c4c4c4;color:#fff;display:flex;align-items:center;justify-content:center}
+footer{text-align:center;padding:30px 20px;font-size:11px;color:var(--text-light);border-top:1px solid var(--border);margin-top:40px}
+@media(max-width:768px){.exec-grid{grid-template-columns:1fr 1fr}.chart-row{grid-template-columns:1fr}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div>
+      <h1>비비랩 캠페인 효과 분석</h1>
+      <div class="subtitle">Cold Audience 인지 &rarr; 관심 전환 효과 검증 &mdash; 2026.05.04 ~ 05.10</div>
+    </div>
+    <div class="logo">분석일: 2026.05.11<br>Internal Report v5</div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- 1. Executive Summary -->
+<section>
+  <h2>1. Executive Summary</h2>
+  <div class="exec-grid">
+    <div class="exec-card">
+      <div class="label">총 광고비</div>
+      <div class="value">123.3만</div>
+      <div class="sub">CPA &times; 3 인터랙션 (7일)</div>
+    </div>
+    <div class="exec-card highlight">
+      <div class="label">리타겟팅 모수 순증</div>
+      <div class="value">+17,984명</div>
+      <div class="sub">121,278 &rarr; 139,262 <span class="tag tag-up">+14.8%</span></div>
+    </div>
+    <div class="exec-card highlight">
+      <div class="label">모수 순증당 광고비</div>
+      <div class="value">69원</div>
+      <div class="sub">1,232,860원 &divide; 17,984명</div>
+    </div>
+  </div>
+  <div class="insight-box success">
+    <strong>핵심 결론:</strong> 캠페인은 6개월간 비비랩과 상호작용이 없던 Cold Audience <strong>12,900명</strong>에게 광고를 통해 도달했습니다. 이 중 <strong>4,033명(31.3%)</strong>이 비비랩 상품을 3회 이상 조회하여 상품 인지가 형성되었고, <strong>131명</strong>은 장바구니까지 이어졌습니다. 결과적으로 비비랩의 120일 리타겟팅 모수가 <strong>+17,984명(+14.8%)</strong> 순증하여, 향후 캠페인의 기반이 될 유저 풀이 확대되었습니다.
+  </div>
+</section>
+
+<!-- 2. 캠페인 개요 -->
+<section>
+  <h2>2. 캠페인 개요</h2>
+  <table>
+    <tr><th style="width:160px">항목</th><th>내용</th></tr>
+    <tr><td class="left">브랜드 / 파트너</td><td class="left">비비랩 / 올리브영</td></tr>
+    <tr><td class="left">캠페인</td><td class="left">비비랩_올영협력_테스트</td></tr>
+    <tr><td class="left">집행 기간</td><td class="left">2026.05.04 ~ 05.10 (7일)</td></tr>
+    <tr><td class="left">인터랙션</td><td class="left">Benefit, Best Review, Relay Quiz (모두 CPA)</td></tr>
+    <tr><td class="left">총 광고비</td><td class="left">1,232,860원</td></tr>
+    <tr><td class="left">분석 대상</td><td class="left">6개월간 비비랩 미접촉 신규(Cold) 유저</td></tr>
+  </table>
+  <h3>광고 운영 성과</h3>
+  <table>
+    <thead><tr><th>인터랙션</th><th>노출</th><th>클릭</th><th>참여</th><th>광고비</th><th>CTR</th><th>CVR</th></tr></thead>
+    <tbody>
+      <tr><td>Benefit</td><td>99,399</td><td>23,496</td><td>19,937</td><td>398,740원</td><td>23.6%</td><td>84.9%</td></tr>
+      <tr><td>Best Review</td><td>89,769</td><td>22,678</td><td>20,852</td><td>417,040원</td><td>25.3%</td><td>91.9%</td></tr>
+      <tr><td>Relay Quiz</td><td>92,159</td><td>22,339</td><td>20,854</td><td>417,080원</td><td>24.2%</td><td>93.4%</td></tr>
+    </tbody>
+    <tfoot><tr><td>합계</td><td>281,327</td><td>68,513</td><td>61,643</td><td>1,232,860원</td><td>24.4%</td><td>90.0%</td></tr></tfoot>
+  </table>
+</section>
+
+<!-- 3. Cold Audience 도달 규모 -->
+<section>
+  <h2>3. Cold Audience 도달 규모</h2>
+  <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;">
+    Cold Audience = <strong>6개월(180일)</strong>간 비비랩 상품 이벤트(조회/장바구니/구매)가 없었던 유저.<br>
+    비비랩을 "정말 모르는 유저"를 식별하기 위해 보수적으로 긴 윈도우를 적용합니다.
+  </p>
+  <h3>3-1. 주간별 비비랩 6개월 신규 유저</h3>
+  <table>
+    <thead><tr><th>기간</th><th>6개월 신규 유저</th><th>사전 평균 대비</th></tr></thead>
+    <tbody>
+      <tr><td>W0 (4/6~4/12)</td><td>4,613</td><td>-</td></tr>
+      <tr><td>W1 (4/13~4/19)</td><td>3,808</td><td>-</td></tr>
+      <tr><td>W2 (4/20~4/26)</td><td>3,749</td><td>-</td></tr>
+      <tr><td>W3 (4/27~5/3)</td><td>4,114</td><td>-</td></tr>
+      <tr class="highlight-row"><td>캠페인 (5/4~5/10)</td><td>17,984</td><td><span class="tag tag-up">+342%</span></td></tr>
+    </tbody>
+    <tfoot><tr><td>사전 4주 평균</td><td>4,071</td><td>-</td></tr></tfoot>
+  </table>
+
+  <h3>3-2. 캠페인 기간 신규 유저 구성</h3>
+  <table>
+    <thead><tr><th>구분</th><th>유저수</th><th>비율</th><th>의미</th></tr></thead>
+    <tbody>
+      <tr class="highlight-row"><td class="left">광고 클릭 유저</td><td>12,900</td><td>71.7%</td><td class="left">광고를 통해 비비랩 상품에 처음 접촉</td></tr>
+      <tr><td class="left">비클릭 유저 (오가닉 유입)</td><td>5,084</td><td>28.3%</td><td class="left">광고 없이 자연 유입 (사전기간과 유사한 규모)</td></tr>
+    </tbody>
+    <tfoot><tr><td>합계</td><td>17,984</td><td>100%</td><td></td></tr></tfoot>
+  </table>
+  <div class="insight-box">
+    <strong>해석:</strong> 사전기간 주당 ~4,000명이 자연 유입되는데, 캠페인 기간에는 비클릭 유저가 5,084명으로 유사한 규모. 순증분 ~13,900명은 <strong>광고가 만들어낸 신규 접점</strong>입니다.
+  </div>
+
+  <div class="chart-full">
+    <h4>주간별 6개월 신규 유저 규모</h4>
+    <canvas id="reachChart"></canvas>
+  </div>
+</section>
+
+<!-- 4. 핵심: 상호작용 볼륨 분석 -->
+<section>
+  <h2>4. 핵심: 광고가 만들어낸 상호작용 볼륨</h2>
+
+  <h3>4-1. 전체 상호작용 볼륨 순증 (6개월 신규 유저)</h3>
+  <table>
+    <thead><tr><th>지표</th><th>사전 4주 평균</th><th>캠페인</th><th>순증</th></tr></thead>
+    <tbody>
+      <tr><td class="left">상품조회 3회+ (VD 3+)</td><td>696</td><td><strong>4,845</strong></td><td><span class="tag tag-up">+4,149 (+596%)</span></td></tr>
+      <tr><td class="left">장바구니 (ATC)</td><td>923</td><td><strong>1,252</strong></td><td><span class="tag tag-up">+329 (+36%)</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4-2. 광고 기여 분리: 순증분 중 광고가 만든 비중</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>지표</th>
+        <th>전체</th>
+        <th>광고 클릭 유저<br>(12,900명)</th>
+        <th>비클릭 유저<br>(5,084명)</th>
+        <th>광고 기여 비중</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>상품조회 3회+ (VD 3+)</strong></td>
+        <td><strong>4,845</strong></td>
+        <td><strong>4,033</strong></td>
+        <td>812</td>
+        <td><span class="tag tag-ad">83%</span></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>장바구니</strong></td>
+        <td><strong>1,252</strong></td>
+        <td><strong>131</strong></td>
+        <td>1,121</td>
+        <td><span class="tag tag-ad">10%</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-full">
+    <h4>지표별 광고 기여 vs 비클릭 유저 구성</h4>
+    <canvas id="splitChart"></canvas>
+  </div>
+
+  <div class="insight-box success">
+    <strong>핵심 발견 — 광고가 "상품 접촉"을 대규모로 만들어냈습니다:</strong><br>
+    &bull; <strong>VD 3회+의 83%가 광고 클릭 유저에서 발생</strong> — 12,900명 중 4,033명(31.3%)이 광고를 통해 비비랩 상품을 3번 이상 조회. 사전기간 대비 VD 3+ 유저가 +596% 순증한 것의 대부분은 광고 효과.<br>
+    &bull; <strong>장바구니 131명이 광고 클릭 유저에서 발생</strong> — 광고를 클릭하고 장바구니까지 도달한 유저가 131명(클릭 유저의 1.0%). 장바구니 전체의 10%를 차지.
+  </div>
+</section>
+
+<!-- 5. 사전기간 대비 비교 -->
+<section>
+  <h2>5. 사전기간 대비: 기존보다 더 많은 관심을 만들어냈는가?</h2>
+
+  <h3>5-1. 절대 볼륨 비교 (광고 포함 전체)</h3>
+  <div class="chart-full">
+    <h4>주간별 상호작용 유저 절대 수 (6개월 신규)</h4>
+    <canvas id="weeklyHighInterest"></canvas>
+  </div>
+  <table>
+    <thead><tr><th>기간</th><th>6개월 신규</th><th>VD 3+</th><th>장바구니</th></tr></thead>
+    <tbody>
+      <tr><td>W0 (4/6~4/12)</td><td>4,613</td><td>834</td><td>1,095</td></tr>
+      <tr><td>W1 (4/13~4/19)</td><td>3,808</td><td>647</td><td>867</td></tr>
+      <tr><td>W2 (4/20~4/26)</td><td>3,749</td><td>614</td><td>806</td></tr>
+      <tr><td>W3 (4/27~5/3)</td><td>4,114</td><td>689</td><td>924</td></tr>
+      <tr class="highlight-row"><td>캠페인 (5/4~5/10)</td><td>17,984</td><td>4,845</td><td>1,252</td></tr>
+    </tbody>
+    <tfoot><tr><td>사전 4주 평균</td><td>4,071</td><td>696</td><td>923</td></tr></tfoot>
+  </table>
+
+  <div class="insight-box success">
+    <strong>"기존보다 더 많은 관심을 만들어냈는가?" &mdash; 예, 상품 접촉 단계에서 확실히 그렇습니다.</strong><br>
+    &bull; <strong>VD 3+: 696 &rarr; 4,845명 (+596%)</strong> — 이 중 83%(4,033명)가 광고 클릭 유저<br>
+    &bull; <strong>장바구니: 923 &rarr; 1,252명 (+36%)</strong> — 이 중 131명이 광고 클릭 유저<br><br>
+    캠페인은 기존에 비비랩을 모르던 유저에게 대규모로 도달하여, <strong>상품 인지와 관심을 확실하게 만들어냈습니다.</strong>
+  </div>
+</section>
+
+<!-- 6. 리타겟팅 모수 확대 효과 -->
+<section>
+  <h2>6. 리타겟팅 모수 확대 효과</h2>
+  <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;">
+    리타겟팅 모수 = 비비랩 브랜드와 <strong>120일</strong> 내 상호작용(상품조회/장바구니/구매)한 유저.<br>
+    광고 운영에서 실제 리타겟팅 대상을 정의하는 실무 윈도우(120일)를 기준으로 측정합니다.
+  </p>
+  <div class="note">Cold Audience 식별(6개월)과 리타겟팅 모수(120일)의 윈도우가 다른 이유: "누구에게 도달했는지"는 진짜 Cold를 식별하기 위해 보수적으로 6개월을 적용하고, "확보한 자산의 크기"는 실무에서 리타겟팅에 사용하는 120일 기준으로 측정합니다.</div>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <h4>120일 리타겟팅 모수 변화</h4>
+      <canvas id="retargetChart"></canvas>
+    </div>
+    <div class="chart-box" style="justify-content:center;">
+      <table>
+        <thead><tr><th>시점</th><th>120일 모수</th><th>변화</th></tr></thead>
+        <tbody>
+          <tr><td class="left">광고 집행 전 (5/3 기준)</td><td>121,278명</td><td>-</td></tr>
+          <tr class="highlight-row"><td class="left">광고 집행 후 (5/10 기준)</td><td>139,262명</td><td><span class="tag tag-up">+17,984명 (+14.8%)</span></td></tr>
+        </tbody>
+      </table>
+      <table style="margin-top:12px">
+        <thead><tr><th>5/10 기준 풀 구성</th><th>유저수</th></tr></thead>
+        <tbody>
+          <tr><td class="left">기존 유저 (캠페인 전부터 풀에 존재)</td><td>121,278명</td></tr>
+          <tr class="highlight-row"><td class="left">순증 (캠페인 기간 첫 접촉)</td><td>+17,984명</td></tr>
+        </tbody>
+        <tfoot><tr><td>합계</td><td>139,262명</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight-box success">
+    <strong>리타겟팅 모수 +14.8% 확대:</strong> 7일 캠페인으로 비비랩의 120일 리타겟팅 모수가 121,278명에서 139,262명으로 <strong>+17,984명(+14.8%)</strong> 순증했습니다. 기존 풀의 이탈 없이 캠페인 기간 신규 접촉 유저가 그대로 추가된 구조입니다. 이 유저들은 향후 비비랩 리타겟팅 광고의 대상이 되어, 인지에서 관심, 관심에서 전환으로 이어지는 퍼널을 구축할 수 있는 기반이 됩니다.
+  </div>
+</section>
+
+<!-- 7. 종합 결론 -->
+<section>
+  <h2>7. 종합 결론</h2>
+
+  <h3>7-1. 캠페인 효과 요약</h3>
+  <table>
+    <thead><tr><th>평가 항목</th><th>수치</th><th>광고 기여</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>Cold Audience 도달</strong></td>
+        <td>12,900명 (6개월 신규 × 클릭)</td>
+        <td>-</td>
+        <td><span class="tag tag-up">대규모 도달</span></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>상품 접촉 (VD 3+)</strong></td>
+        <td>4,845명 (사전 대비 +596%)</td>
+        <td><span class="tag tag-ad">83% (4,033명)</span></td>
+        <td><span class="tag tag-up">확실한 효과</span></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>장바구니</strong></td>
+        <td>1,252명 (사전 대비 +36%)</td>
+        <td><span class="tag tag-ad">10% (131명)</span></td>
+        <td><span class="tag tag-up">기여 확인</span></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>리타겟팅 모수 확대 (120일)</strong></td>
+        <td>121,278 &rarr; 139,262명</td>
+        <td>+17,984명</td>
+        <td><span class="tag tag-up">+14.8% 순증</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>7-2. 시사점</h3>
+  <div class="insight-box success">
+    <strong>1. 캠페인은 Cold Audience에게 인지와 관심을 만들어냈습니다.</strong><br>
+    6개월간 비비랩을 모르던 12,900명이 광고를 통해 상품 페이지에 도달했고, 이 중 4,033명(31.3%)이 3회 이상 상품을 조회했습니다. 사전기간 대비 VD 3+ 유저가 7배 가까이 늘어난 것의 대부분은 광고가 만들어낸 결과입니다.
+  </div>
+  <div class="insight-box">
+    <strong>2. 리타겟팅 모수 확대가 캠페인의 가장 구체적인 자산입니다.</strong><br>
+    7일 캠페인으로 비비랩의 120일 리타겟팅 모수가 +17,984명(+14.8%) 순증했습니다. 이 유저들을 대상으로 후속 리타겟팅 캠페인을 운영하면, 인지에서 관심, 관심에서 전환으로 이어지는 퍼널을 구축할 수 있는 기반이 확보된 셈입니다.
+  </div>
+  <div class="insight-box">
+    <strong>3. 지속 운영 시 누적 효과가 기대됩니다.</strong><br>
+    7일 캠페인만으로 사전기간 대비 VD 3+ 유저가 +596%, 장바구니 유저가 +36% 순증했습니다. 지속적으로 운영하면 매주 Cold Audience에서 인지·관심 유저가 누적되어, 비비랩의 올리브영 내 브랜드 풀이 확장될 수 있습니다.
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>본 리포트는 내부 분석 목적으로 작성되었습니다. &copy; 2026 Buzzvil</p>
+</footer>
+
+<script>
+Chart.register(ChartDataLabels);
+Chart.defaults.set('plugins.datalabels',{display:false});
+
+// --- 주간별 도달 규모 ---
+new Chart(document.getElementById('reachChart').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:['W0\n(4/6~12)','W1\n(4/13~19)','W2\n(4/20~26)','W3\n(4/27~5/3)','캠페인\n(5/4~10)'],
+    datasets:[{
+      label:'6개월 신규 유저',
+      data:[4613,3808,3749,4114,17984],
+      backgroundColor:['#c4c4c4','#c4c4c4','#c4c4c4','#c4c4c4','#e94560'],
+      borderRadius:4
+    }]
+  },
+  options:{responsive:true,plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold',size:13},color:'#333',formatter:v=>v.toLocaleString()}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}
+});
+
+// --- 광고 기여 vs 비클릭 분리 ---
+new Chart(document.getElementById('splitChart').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:['VD 3+','장바구니'],
+    datasets:[
+      {label:'광고 클릭 유저',data:[4033,131],backgroundColor:'#e94560',borderRadius:4},
+      {label:'비클릭 유저',data:[812,1121],backgroundColor:'#c4c4c4',borderRadius:4}
+    ]
+  },
+  options:{responsive:true,indexAxis:'y',plugins:{legend:{position:'top'},datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold',size:11},color:'#333'}},scales:{x:{stacked:true,beginAtZero:true},y:{stacked:true,grid:{display:false}}}}
+});
+
+// --- 리타겟팅 모수 변화 ---
+new Chart(document.getElementById('retargetChart').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:['광고 집행 전\n(5/3 기준)','광고 집행 후\n(5/10 기준)'],
+    datasets:[{
+      data:[121278,139262],
+      backgroundColor:['#c4c4c4','#e94560'],
+      borderRadius:4
+    }]
+  },
+  options:{responsive:true,plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold',size:14},color:'#333',formatter:v=>v.toLocaleString()+'명'}},scales:{y:{beginAtZero:false,min:100000,title:{display:true,text:'유저 수'}},x:{grid:{display:false}}}}
+});
+
+// --- 주간별 고관심 추이 ---
+new Chart(document.getElementById('weeklyHighInterest').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:['W0\n(4/6~12)','W1\n(4/13~19)','W2\n(4/20~26)','W3\n(4/27~5/3)','캠페인\n(5/4~10)'],
+    datasets:[
+      {label:'VD 3+',data:[834,647,614,689,4845],backgroundColor:['#c4c4c4','#c4c4c4','#c4c4c4','#c4c4c4','#e94560'],borderRadius:4},
+      {label:'장바구니',data:[1095,867,806,924,1252],backgroundColor:['#e0e0e0','#e0e0e0','#e0e0e0','#e0e0e0','#0f3460'],borderRadius:4}
+    ]
+  },
+  options:{responsive:true,plugins:{legend:{position:'top'},datalabels:{display:function(ctx){return ctx.datasetIndex===0},anchor:'end',align:'end',font:{weight:'bold',size:12},color:'#333'}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}
+});
+</script>
+
+</body>
+</html>
